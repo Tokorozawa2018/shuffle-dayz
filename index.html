@@ -13,17 +13,17 @@ const releases=[
 ["TONGUE TE TONGUE",2007,"",`デタラmEDUCATION`],
 ["COZMIC TRAVEL",2007,"",`TANK|PSYCHO TRAVEL`]
 ];
-const singles=[["ウェカピポ",2003,"SECL-281",`ウェカピポ|Diggy Diggy Diggy|HUNTER|S.O Magic`],["Single Collection",2006,"SECL-473",`Starlight Destiny`]];
+const singles=[["ウェカピポ", 2003, "SECL-281", "ウェカピポ|Diggy Diggy Diggy|HUNTER|S.O Magic"], ["Flyte Tyme", 2003, "", "Flyte Tyme"], ["Dream Drive / Shut Out", 2003, "", "Dream Drive|Shut Out"], ["Love, Peace & Soul", 2003, "", "Love, Peace & Soul"], ["1,000,000 MONSTERS ATTACK", 2004, "", "1,000,000 MONSTERS ATTACK"], ["Magenta Magenta", 2004, "", "Magenta Magenta"], ["BLUES", 2004, "", "BLUES"], ["To All Tha Dreamers", 2005, "", "To All Tha Dreamers"], ["イルカ", 2005, "", "イルカ"], ["ALIVE", 2005, "", "ALIVE"], ["TOKYO通信～Urbs Communication～", 2006, "", "TOKYO通信～Urbs Communication～"], ["Catwalk", 2006, "SECL-384", "Catwalk"], ["Starlight Destiny", 2006, "", "Starlight Destiny"], ["GROWN KIDZ / VOODOO KINGDOM", 2007, "SECL-487", "GROWN KIDZ|VOODOO KINGDOM"], ["MEGALOPOLIS PATROL", 2007, "", "MEGALOPOLIS PATROL|Paraluxx|Minneapolis Control"], ["TONGUE TE TONGUE", 2007, "", "TONGUE TE TONGUE|デタラmEDUCATION"], ["COZMIC TRAVEL", 2007, "", "COZMIC TRAVEL|TANK|PSYCHO TRAVEL"], ["and 7", 2011, "", "and 7"], ["SUPERFEEL", 2012, "SECL-1120", "SUPERFEEL"]];
 const key=s=>s.normalize('NFKC').toLowerCase().replace(/[\s’'_-]/g,'');
-const tracks=[...new Map([...releases,...singles].flatMap(([album,year,id,list])=>list.split('|').map(song=>[key(song),{song,album,year,id}])).map(([k,t])=>[k,t])).values()];
+const tracks=[...new Map([...releases.map(r=>[...r,false]),...singles.map(r=>[...r,true])].flatMap(([album,year,id,list,single])=>list.split('|').map(song=>[key(song),{song,album,year,id,single}])).map(([k,t])=>[k,t])).values()];
 for(const song of ['Gift Muzic','STEALTH II']) tracks.push({song,album:'',year:'',id:''});
 const $=id=>document.getElementById(id);let current,serial=0;const cache=new Map();
-const norm=s=>key(s).replace(/(?:single|ep)$/,'').replace(/(?:通常盤|初回生産限定盤|完全生産限定盤)/g,'');
+const norm=s=>key(s).replace(/(?:single|ep)$/,'').replace(/[\/／,，、.・]/g,'').replace(/(?:通常盤|初回生産限定盤|完全生産限定盤)/g,'');
 function query(term,entity){return new Promise(resolve=>{const cb='art_'+Math.random().toString(36).slice(2),s=document.createElement('script');let done=false;const finish=r=>{if(done)return;done=true;clearTimeout(timer);s.remove();window[cb]=()=>{};setTimeout(()=>delete window[cb],30000);resolve(r)};window[cb]=d=>finish(d.results||[]);s.onerror=()=>finish([]);const timer=setTimeout(()=>finish([]),4500);s.src='https://itunes.apple.com/search?country=JP&entity='+entity+'&limit=100&term='+encodeURIComponent(term)+'&callback='+cb;document.head.append(s)})}
 async function cover(t){
  const n=++serial; $('cover').textContent='ジャケット確認中…'; if(!t.album){$('cover').textContent='収録CD確認中・画像なし';return;}
  const artist=x=>key(x.artistName||'')===key("SOUL'd OUT");
- const exact=x=>artist(x)&&norm(x.collectionName||'')===norm(t.album)&&key(x.trackName||'')===key(t.song)&&x.collectionId&&x.artworkUrl100;
+ const exact=x=>artist(x)&&norm(x.collectionName||'')===norm(t.album)&&key(x.trackName||'')===key(t.song)&&x.collectionId&&x.artworkUrl100&&(!t.single||(/(?:[-–—]\s*(?:single|ep)\s*$)/i.test(x.collectionName||'')|| (x.trackCount>0&&x.trackCount<=7&&new Date(x.releaseDate).getUTCFullYear()===t.year)));
  const results=await Promise.all([query("SOUL'd OUT "+t.song,'song'),query("SOUL'd OUT "+t.album,'song')]);
  if(n!==serial)return;
  const matches=results.flat().filter(exact);
@@ -38,4 +38,4 @@ async function cover(t){
  }
  if(n===serial)$('cover').textContent='一致する画像を確認できませんでした';
 }
-function draw(){const pool=tracks.filter(t=>($('intro').checked||!(/interlude|intro|outro|^opening$/i.test(t.song)))&&t.song!==current?.song);current=pool[Math.floor(Math.random()*pool.length)];$('song').textContent=current.song;$('album').textContent=current.album?'収録CD：'+current.album+' / '+current.year:'収録CD：確認中';$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent("SOUL'd OUT "+current.song);$('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent("SHUFFLE DAYZ | SOUL'd OUT\n今日の1曲："+current.song+'\n収録CD：'+(current.album||'確認中')+'\n#SOULdOUT')+'&url='+encodeURIComponent(location.href);$('official').href='https://www.sonymusic.co.jp/artist/SouldOut/'+(current.id?'discography/'+current.id:'discography/');cover(current)}$('draw').onclick=draw;$('count').textContent='登録 '+tracks.length+' 曲（暫定版）';draw();</script></html>
+function draw(){const pool=tracks.filter(t=>($('intro').checked||!(/interlude|intro|outro|^opening$/i.test(t.song)))&&t.song!==current?.song);current=pool[Math.floor(Math.random()*pool.length)];$('song').textContent=current.song;$('album').textContent=current.album?(current.single?'シングルCD：':'収録CD：')+current.album+' / '+current.year:'収録CD：確認中';$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent("SOUL'd OUT "+current.song);$('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent("SHUFFLE DAYZ | SOUL'd OUT\n今日の1曲："+current.song+'\n収録CD：'+(current.album||'確認中')+'\n#SOULdOUT')+'&url='+encodeURIComponent(location.href);$('official').href='https://www.sonymusic.co.jp/artist/SouldOut/'+(current.id?'discography/'+current.id:'discography/');cover(current)}$('draw').onclick=draw;$('count').textContent='登録 '+tracks.length+' 曲（暫定版）';draw();</script></html>
