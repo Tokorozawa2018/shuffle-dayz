@@ -10,6 +10,7 @@ main{max-width:480px;margin:auto} h1{font-size:clamp(30px,8vw,44px);letter-spaci
 #cover img{width:100%;height:100%;object-fit:contain} #cover img.lowres{filter:url(#gentle-sharpen)} h2{color:#e7c78c;overflow-wrap:anywhere}
 button,a.action{display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #565966;border-radius:10px;background:#242630;color:white;font:inherit;text-decoration:none;cursor:pointer}
 button.primary{background:#e7c78c;color:#151515;font-weight:bold} footer{font-size:12px;color:#aeb0bb;margin:24px 0} a{color:#e7c78c} label{font-size:14px} select{border-radius:8px}
+#cover[data-release="SECL-19"] img{object-fit:cover;transform:scale(1.035);transform-origin:center;display:block}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="gentle-sharpen" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.10 0 -0.10 1.40 -0.10 0 -0.10 0" preserveAlpha="true" edgeMode="duplicate"/></filter></defs></svg><main>
 <small>FOR ALL THA CRU · UNOFFICIAL</small><div class="artist">SOUL'd OUT</div><h1>SHUFFLE DAYZ</h1><p>RANDOM TRACK SELECTOR</p>
@@ -95,7 +96,7 @@ const backupCovers={
  'SECL-347':['https://imgs.ototoy.jp/imgs/jacket/0850/00000003.1626259315.2542_320.jpg']
 };
 async function cover(t){
-  const n=++serial; $('cover').textContent='ジャケット確認中…';
+  const n=++serial; $('cover').dataset.release=t.id; $('cover').textContent='ジャケット確認中…';
   if(!t.album){ $('cover').textContent='収録CD確認中・画像なし'; return; }
   if(fixedCovers[t.id]){ if(n!==serial) return; const ok=await showFixed(fixedCovers[t.id], t.album+' ジャケット',n); if(n!==serial) return; if(ok) return; }
   for(const url of backupCovers[t.id]||[]){if(n!==serial)return; if(await showFixed(url,t.album+' ジャケット',n))return;}
@@ -123,6 +124,6 @@ $('draw').onclick=()=>draw();
 const audit=$('audit');
 tracks.forEach((t,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=t.song+' — '+t.album+' ['+t.id+']'; audit.append(o); });
 audit.onchange=()=>draw(tracks[Number(audit.value)]);
-$('count').textContent='登録 '+tracks.length+' 曲（画像再取得修正版・2026-12-13）';
+$('count').textContent='登録 '+tracks.length+' 曲（1stアルバム白線対策版・2026-12-13）';
 draw();
 </script></html>
